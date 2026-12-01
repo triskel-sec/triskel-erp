@@ -1,8 +1,8 @@
 import type { ErpState, UserSession } from '../types/erp';
-import { todayYmd } from './business';
+import { buildValidClabe, todayYmd } from './business';
 
 export const DEMO_USERS: UserSession[] = [
-  { id: 'usr-admin', name: 'Director General (Admin)', role: 'admin', email: 'admin@triskel-demo.mx' },
+  { id: 'usr-admin', name: 'Dirección General (Admin)', role: 'admin', email: 'admin@triskel-demo.mx' },
   { id: 'usr-ventas', name: 'Andrea López (Ventas)', role: 'ventas', email: 'ventas@triskel-demo.mx' },
   { id: 'usr-almacen', name: 'Carlos Ruiz (Almacén)', role: 'almacen', email: 'almacen@triskel-demo.mx' },
   { id: 'usr-finanzas', name: 'Sofía Castro (Finanzas)', role: 'finanzas', email: 'finanzas@triskel-demo.mx' }
@@ -15,6 +15,10 @@ export function createSeedState(): ErpState {
   const dMinus18 = todayYmd(-18);
   const dPlus10 = todayYmd(10);
   const dPlus20 = todayYmd(20);
+
+  const clabeBbva = buildValidClabe('01258000198472615');
+  const clabeBanorte = buildValidClabe('07258000991827364');
+  const clabeStpNueva = buildValidClabe('64618015704289123');
 
   return {
     org: {
@@ -39,20 +43,96 @@ export function createSeedState(): ErpState {
       { id: 'kdx-3', productId: 'prd-6', sku: 'DIS-COR-45', productName: 'Disco de Corte Inox 4.5" (Paq. 25 pzas)', type: 'AJUSTE_MANUAL', quantity: -8, previousStock: 10, newStock: 2, unitCost: 310, referenceFolio: 'AJU-001', reason: 'Merma reportada en conteo cíclico', actorName: 'Carlos Ruiz (Almacén)', createdAt: `${dMinus2} 17:40` }
     ],
     customers: [
-      { id: 'cli-1', name: 'Maquinados y Troqueles del Norte S.A.', rfc: 'MTN180901A41', email: 'compras@maquinadosnorte.mx', phone: '8112345678', creditLimit: 120000, creditDays: 15 },
-      { id: 'cli-2', name: 'Aceros y Perfiles Regios S. de R.L.', rfc: 'APR150320B12', email: 'pagos@acerosregios.mx', phone: '8187654321', creditLimit: 85000, creditDays: 15 },
-      { id: 'cli-3', name: 'Logística Industrial Apodaca S.A.', rfc: 'LIA200112C88', email: 'mantenimiento@logisticaapodaca.mx', phone: '8119988776', creditLimit: 60000, creditDays: 30 }
+      {
+        id: 'cli-1',
+        name: 'Maquinados y Troqueles del Norte S.A. de C.V.',
+        rfc: 'MTN180901A41',
+        taxRegime: '601 - General de Ley Personas Morales',
+        postalCode: '66600',
+        cfdiUse: 'G01 - Adquisición de mercancías',
+        priceTier: 'MAYOREO',
+        contactName: 'Ing. Roberto Garza',
+        email: 'compras@maquinadosnorte.mx',
+        phone: '8112345678',
+        creditLimit: 50000,
+        creditDays: 15,
+        creditStatus: 'ACTIVO',
+        notes: 'Entrega en Nave 3 con copia de OC impresa.'
+      },
+      {
+        id: 'cli-2',
+        name: 'Aceros y Perfiles Regios S. de R.L.',
+        rfc: 'APR150320B12',
+        taxRegime: '601 - General de Ley Personas Morales',
+        postalCode: '64590',
+        cfdiUse: 'G01 - Adquisición de mercancías',
+        priceTier: 'DISTRIBUIDOR',
+        contactName: 'Lic. Mariana Treviño',
+        email: 'pagos@acerosregios.mx',
+        phone: '8187654321',
+        creditLimit: 120000,
+        creditDays: 30,
+        creditStatus: 'ACTIVO',
+        notes: 'Cliente AAA puntual.'
+      },
+      {
+        id: 'cli-3',
+        name: 'Logística Industrial Apodaca S.A.',
+        rfc: 'LIA200112C88',
+        taxRegime: '626 - Régimen Simplificado de Confianza (RESICO)',
+        postalCode: '66628',
+        cfdiUse: 'G03 - Gastos en general',
+        priceTier: 'MENUDEO',
+        contactName: 'Fernando Villarreal',
+        email: 'mantenimiento@logisticaapodaca.mx',
+        phone: '8119988776',
+        creditLimit: 25000,
+        creditDays: 15,
+        creditStatus: 'ACTIVO',
+        notes: ''
+      }
     ],
     suppliers: [
-      { id: 'sup-1', name: 'Importadora Ferretera Nacional S.A.', rfc: 'IFN090811D55', email: 'ventas@ifnacional.mx', phone: '5511223344', paymentDays: 30 },
-      { id: 'sup-2', name: 'Lubricantes y Químicos Industriales MX', rfc: 'LQI140502E19', email: 'pedidos@lqimx.com', phone: '8183344556', paymentDays: 15 }
+      {
+        id: 'sup-1',
+        name: 'Importadora Ferretera Nacional S.A. de C.V.',
+        rfc: 'IFN090811D55',
+        contactName: 'Ricardo Morales',
+        email: 'cuentas@ifnacional.mx',
+        phone: '5511223344',
+        paymentDays: 30,
+        bankName: 'BBVA México',
+        clabe: clabeBbva,
+        clabeVerified: true,
+        pendingBankChange: {
+          bankName: 'STP (Sistema de Transferencias y Pagos)',
+          clabe: clabeStpNueva,
+          requestedBy: 'Carlos Ruiz (Almacén)',
+          reason: 'Correo recibido solicitando cambio de cuenta concentradora',
+          phoneVerified: false,
+          requestedAt: `${d0} 09:45`
+        }
+      },
+      {
+        id: 'sup-2',
+        name: 'Lubricantes y Químicos Industriales MX',
+        rfc: 'LQI140502E19',
+        contactName: 'Ing. Patricia Solís',
+        email: 'cobranza@lqimx.com',
+        phone: '8183344556',
+        paymentDays: 15,
+        bankName: 'Banorte',
+        clabe: clabeBanorte,
+        clabeVerified: true,
+        pendingBankChange: null
+      }
     ],
     sales: [
       {
         id: 'vta-1',
         folio: 'VTA-2026-001',
         customerId: 'cli-1',
-        customerName: 'Maquinados y Troqueles del Norte S.A.',
+        customerName: 'Maquinados y Troqueles del Norte S.A. de C.V.',
         customerRfc: 'MTN180901A41',
         status: 'CONFIRMADA',
         items: [
@@ -64,7 +144,7 @@ export function createSeedState(): ErpState {
         iva: 1782.4,
         total: 12922.4,
         paidAmount: 6000,
-        dueDate: dMinus2, // Vencida hace 2 días para mostrar alerta CxC
+        dueDate: dMinus2,
         notes: 'Entregar en Nave 3 con orden de compra #4481',
         createdBy: 'Andrea López (Ventas)',
         createdAt: `${dMinus18} 11:30`
@@ -117,7 +197,7 @@ export function createSeedState(): ErpState {
         id: 'oc-1',
         folio: 'OC-2026-001',
         supplierId: 'sup-1',
-        supplierName: 'Importadora Ferretera Nacional S.A.',
+        supplierName: 'Importadora Ferretera Nacional S.A. de C.V.',
         status: 'RECIBIDA',
         items: [
           { productId: 'prd-1', sku: 'VAL-BR-050', productName: 'Válvula de Esfera Bronce 2"', quantity: 40, unitPrice: 420, unitCost: 420, lineTotal: 16800 }
@@ -150,11 +230,21 @@ export function createSeedState(): ErpState {
       }
     ],
     payments: [
-      { id: 'pay-1', direction: 'COBRO_CXC', referenceId: 'vta-1', referenceFolio: 'VTA-2026-001', partyName: 'Maquinados y Troqueles del Norte S.A.', amount: 6000, method: 'TRANSFERENCIA', notes: 'Anticipo SPEI #88412', actorName: 'Sofía Castro (Finanzas)', createdAt: `${dMinus8} 13:00` },
+      { id: 'pay-1', direction: 'COBRO_CXC', referenceId: 'vta-1', referenceFolio: 'VTA-2026-001', partyName: 'Maquinados y Troqueles del Norte S.A. de C.V.', amount: 6000, method: 'TRANSFERENCIA', notes: 'Anticipo SPEI #88412', actorName: 'Sofía Castro (Finanzas)', createdAt: `${dMinus8} 13:00` },
       { id: 'pay-2', direction: 'COBRO_CXC', referenceId: 'vta-2', referenceFolio: 'VTA-2026-002', partyName: 'Aceros y Perfiles Regios S. de R.L.', amount: 18874.59, method: 'TRANSFERENCIA', notes: 'Pago liquidado SPEI #90112', actorName: 'Sofía Castro (Finanzas)', createdAt: `${dMinus2} 10:20` },
-      { id: 'pay-3', direction: 'PAGO_CXP', referenceId: 'oc-1', referenceFolio: 'OC-2026-001', partyName: 'Importadora Ferretera Nacional S.A.', amount: 10000, method: 'TRANSFERENCIA', notes: 'Abono parcial a proveedor', actorName: 'Sofía Castro (Finanzas)', createdAt: `${dMinus8} 16:40` }
+      { id: 'pay-3', direction: 'PAGO_CXP', referenceId: 'oc-1', referenceFolio: 'OC-2026-001', partyName: 'Importadora Ferretera Nacional S.A. de C.V.', amount: 10000, method: 'TRANSFERENCIA', notes: 'Abono parcial a proveedor', actorName: 'Sofía Castro (Finanzas)', createdAt: `${dMinus8} 16:40` }
     ],
     auditLogs: [
+      {
+        id: 'aud-4',
+        severity: 'CRITICAL',
+        module: 'PROVEEDORES',
+        action: 'SOLICITUD_CAMBIO_CLABE',
+        summary: 'Solicitud de cambio de CLABE en Importadora Ferretera Nacional S.A. de C.V. (BBVA → STP) sin confirmación telefónica. Pagos SPEI retenidos hasta aprobación.',
+        actorName: 'Carlos Ruiz (Almacén)',
+        actorRole: 'almacen',
+        createdAt: `${d0} 09:45`
+      },
       {
         id: 'aud-3',
         severity: 'CRITICAL',
@@ -182,7 +272,7 @@ export function createSeedState(): ErpState {
         severity: 'INFO',
         module: 'SEGURIDAD',
         action: 'RLS_VERIFICADO',
-        summary: 'Políticas RBAC y bitácora inmutable inicializadas en Triskel ERP.',
+        summary: 'Políticas RBAC, control crediticio y bitácora inmutable inicializadas en Triskel ERP.',
         actorName: 'Sistema Triskel',
         actorRole: 'admin',
         createdAt: `${dMinus18} 08:00`
